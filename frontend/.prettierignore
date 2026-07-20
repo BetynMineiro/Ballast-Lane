@@ -1,0 +1,8 @@
+# Generated / build output — never format these
+.next/
+out/
+build/
+coverage/
+node_modules/
+next-env.d.ts
+*.tsbuildinfo

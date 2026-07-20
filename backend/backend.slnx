@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/1-Port/">
+    <Project Path="src/Ballast.Api/Ballast.Api.csproj" />
+  </Folder>
+  <Folder Name="/2-ApplicationCore/">
+    <Project Path="src/Ballast.Application/Ballast.Application.csproj" />
+    <Project Path="src/Ballast.Domain/Ballast.Domain.csproj" />
+  </Folder>
+  <Folder Name="/3-Adapters/">
+    <Project Path="src/Ballast.Adapters.LLM/Ballast.Adapters.LLM.csproj" />
+    <Project Path="src/Ballast.Adapters.PostgresSQL/Ballast.Adapters.PostgresSQL.csproj" />
+    <Project Path="src/Ballast.Adapters.Email/Ballast.Adapters.Email.csproj" />
+  </Folder>
+  <Folder Name="/4-Common/">
+    <Project Path="src/Ballast.CrossCutting/Ballast.CrossCutting.csproj" />
+  </Folder>
+  <Folder Name="/5-Tests/">
+    <Project Path="src/Ballast.Tests/Ballast.Tests.csproj" />
+    <Project Path="src/Ballast.Tests.E2E/Ballast.Tests.E2E.csproj" />
+  </Folder>
+</Solution>
