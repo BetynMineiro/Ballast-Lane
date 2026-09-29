@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Ballast.Application.Interfaces.Pipeline;
 using Ballast.Domain.Entities.Pipeline;
+using Ballast.Adapters.PostgresSQL.App;
 
-namespace Ballast.Adapters.PostgresSQL.Pipeline;
+namespace Ballast.Adapters.PostgresSQL.App.Stores;
 
 /// <summary>EF Core implementation of <see cref="IPipelineFinalArtifactStore"/>.</summary>
-public sealed class PipelineFinalArtifactStore(BallastDbContext db) : IPipelineFinalArtifactStore
+public sealed class PipelineFinalArtifactStore(BallastAppDbContext db) : IPipelineFinalArtifactStore
 {
     public async Task<IReadOnlyList<PipelineFinalArtifact>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
     {

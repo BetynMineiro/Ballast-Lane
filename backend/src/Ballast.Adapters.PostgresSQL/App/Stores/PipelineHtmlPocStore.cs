@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Ballast.Application.Interfaces.Pipeline;
 using Ballast.Domain.Entities.Pipeline;
+using Ballast.Adapters.PostgresSQL.App;
 
-namespace Ballast.Adapters.PostgresSQL.Pipeline;
+namespace Ballast.Adapters.PostgresSQL.App.Stores;
 
 /// <summary>EF Core implementation of <see cref="IPipelineHtmlPocStore"/>.</summary>
-public sealed class PipelineHtmlPocStore(BallastDbContext db) : IPipelineHtmlPocStore
+public sealed class PipelineHtmlPocStore(BallastAppDbContext db) : IPipelineHtmlPocStore
 {
     public async Task<IReadOnlyList<PipelineHtmlPoc>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
     {

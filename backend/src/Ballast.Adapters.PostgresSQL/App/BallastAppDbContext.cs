@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Ballast.Adapters.PostgresSQL.Storage;
+using Ballast.Adapters.PostgresSQL.App.Storage;
 using Ballast.Domain.Entities.Pipeline;
 
 namespace Ballast.Adapters.PostgresSQL.App;

@@ -22,9 +22,6 @@
     <PackageReference Include="Microsoft.Extensions.Options" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Migrations\" />
-  </ItemGroup>
-  <ItemGroup>
     <InternalsVisibleTo Include="Ballast.Tests" />
   </ItemGroup>
 </Project>

@@ -5,15 +5,16 @@ using Ballast.Application.Services.Jwt;
 using Ballast.Application.Services.Jwt.Interfaces;
 using Ballast.Application.Services.Jwt.Models;
 using Ballast.CrossCutting.Security;
+using Ballast.Adapters.PostgresSQL.Identity;
 
-namespace Ballast.Adapters.PostgresSQL.Identity;
+namespace Ballast.Adapters.PostgresSQL.Identity.Stores;
 
 /// <summary>
 /// EF-over-InMemory refresh token store. Read-then-write consume (no raw SQL) with OAuth 2.1 refresh-token-reuse
 /// detection that revokes the whole rotation family via the ParentTokenId chain + SessionId fallback.
 /// </summary>
 public sealed class RefreshTokenStore(
-    BallastDbContext db,
+    BallastIdentityDbContext db,
     IEntityIdGenerator idGenerator,
     ILogger<RefreshTokenStore> logger) : IRefreshTokenStore
 {

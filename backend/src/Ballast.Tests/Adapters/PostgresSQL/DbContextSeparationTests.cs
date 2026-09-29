@@ -124,9 +124,20 @@ public class DbContextSeparationTests
         Assert.Equal(BallastProviderSelection.MigrationsHistoryTableName, appOptions.MigrationsHistoryTableName);
     }
 
-    private static string StoreNameOf(DbContextOptions options) =>
-        options.FindExtension<Microsoft.EntityFrameworkCore.InMemory.Infrastructure.Internal.InMemoryOptionsExtension>()!
-            .StoreName;
+    /// <summary>
+    /// The InMemory provider's store name is reachable through public API only via the
+    /// extension's log fragment (<c>"StoreName=&lt;name&gt; "</c>). Reading
+    /// <c>InMemoryOptionsExtension</c> directly would mean depending on an EF internal API
+    /// and would raise EF1001.
+    /// </summary>
+    private static string StoreNameOf(DbContextOptions options)
+    {
+        var fragment = options.Extensions
+            .Select(e => e.Info.LogFragment)
+            .Single(f => f.StartsWith("StoreName=", StringComparison.Ordinal));
+
+        return fragment["StoreName=".Length..].Trim();
+    }
 
     private static bool IsIdentityType(Type type) =>
         type.Namespace?.StartsWith("Ballast.Domain.Entities.Identity", StringComparison.Ordinal) == true

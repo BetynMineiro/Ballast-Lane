@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Ballast.Application.Interfaces.Pipeline;
 using Ballast.CrossCutting.ResultObjects;
 using Ballast.Domain.Entities.Pipeline;
+using Ballast.Adapters.PostgresSQL.App;
 
-namespace Ballast.Adapters.PostgresSQL.Pipeline;
+namespace Ballast.Adapters.PostgresSQL.App.Stores;
 
 /// <summary>
 /// EF Core implementation of <see cref="IPipelineExecutionStore"/> — persists artifact
@@ -12,7 +13,7 @@ namespace Ballast.Adapters.PostgresSQL.Pipeline;
 /// maps to <c>SaveChangesAsync</c>; add/update/delete operations save immediately to mirror the
 /// previous in-memory semantics (results are queryable right after the call).
 /// </summary>
-public sealed class PipelineExecutionStore(BallastDbContext db) : IPipelineExecutionStore
+public sealed class PipelineExecutionStore(BallastAppDbContext db) : IPipelineExecutionStore
 {
     public async Task<bool> ProjectExistsActiveAsync(Guid projectId, CancellationToken cancellationToken = default)
     {

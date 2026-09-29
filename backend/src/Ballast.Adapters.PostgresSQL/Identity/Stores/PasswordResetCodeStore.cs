@@ -3,11 +3,12 @@ using Ballast.Application.Interfaces.Auth;
 using Ballast.Application.Services.EntityId;
 using Ballast.Application.Services.Jwt;
 using Ballast.CrossCutting.Security;
+using Ballast.Adapters.PostgresSQL.Identity;
 
-namespace Ballast.Adapters.PostgresSQL.Identity;
+namespace Ballast.Adapters.PostgresSQL.Identity.Stores;
 
 /// <summary>EF-over-InMemory password reset code store. Read-then-write consume; no raw SQL.</summary>
-public sealed class PasswordResetCodeStore(BallastDbContext db, IEntityIdGenerator idGenerator) : IPasswordResetCodeStore
+public sealed class PasswordResetCodeStore(BallastIdentityDbContext db, IEntityIdGenerator idGenerator) : IPasswordResetCodeStore
 {
     public async Task SaveAsync(Guid userId, string code, DateTime expiresAtUtc, CancellationToken cancellationToken = default)
     {
