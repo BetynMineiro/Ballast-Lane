@@ -14,20 +14,30 @@ namespace Ballast.Tests.Adapters.PostgresSQL;
 /// </summary>
 public class DbContextSeparationTests
 {
-    private const string FakeConnectionString =
-        "Host=localhost;Port=5432;Database=ballast-test;Username=postgres;Password=postgres";
+    /// <summary>
+    /// Builds the options through the PRODUCTION helper, never by repeating its configuration
+    /// here. A helper that called <c>MigrationsHistoryTable</c> itself would make
+    /// <see cref="EachContext_DeclaresItsOwnMigrationsHistoryTable"/> assert on its own setup —
+    /// a tautology that leaves <see cref="BallastProviderSelection"/> unguarded.
+    /// An empty configuration takes the Npgsql branch (no <c>Testing:UseInMemoryDatabase</c>) and
+    /// falls back to the built-in dev connection string; building the model opens no connection.
+    /// </summary>
+    private static DbContextOptions<TContext> ProductionOptionsFor<TContext>(string schema)
+        where TContext : DbContext
+    {
+        var builder = new DbContextOptionsBuilder<TContext>();
+        BallastProviderSelection.Configure(builder, EmptyConfiguration, schema, schema);
+
+        return builder.Options;
+    }
+
+    private static readonly IConfiguration EmptyConfiguration = new ConfigurationBuilder().Build();
 
     private static BallastAppDbContext CreateAppContext() =>
-        new(new DbContextOptionsBuilder<BallastAppDbContext>()
-            .UseNpgsql(FakeConnectionString, npgsql =>
-                npgsql.MigrationsHistoryTable(BallastProviderSelection.MigrationsHistoryTableName, BallastAppDbContext.SchemaName))
-            .Options);
+        new(ProductionOptionsFor<BallastAppDbContext>(BallastAppDbContext.SchemaName));
 
     private static BallastIdentityDbContext CreateIdentityContext() =>
-        new(new DbContextOptionsBuilder<BallastIdentityDbContext>()
-            .UseNpgsql(FakeConnectionString, npgsql =>
-                npgsql.MigrationsHistoryTable(BallastProviderSelection.MigrationsHistoryTableName, BallastIdentityDbContext.SchemaName))
-            .Options);
+        new(ProductionOptionsFor<BallastIdentityDbContext>(BallastIdentityDbContext.SchemaName));
 
     [Fact]
     public void AppContext_HasNoIdentityEntityTypes_SoTheContextsStayIndependent()

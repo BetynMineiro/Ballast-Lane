@@ -19,6 +19,12 @@ cd backend
 # Start local Postgres (host port 5433 -> container 5432; db/user/pass = ballast/postgres/postgres)
 docker compose up -d
 
+# ONE-OFF, for a database created before the identity/app schema split: the migrations were reset
+# into the two schemas, so a pre-split database still holding the old tables in `public` is NOT
+# migrated — startup creates `identity` and `app` alongside them and silently ignores the old data.
+# Wipe the volume instead:
+docker compose down -v && docker compose up -d
+
 # Point the API at it (user-secret, or use appsettings.Development.json which defaults to port 5432)
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=ballast;Username=postgres;Password=postgres" --project src/Ballast.Api
 
