@@ -29,7 +29,7 @@ Crie um item de TodoWrite por camada, nesta ordem.
 - **DI:** registre no `Add*Application` do módulo (ex.: `AddPipelineApplication`).
 
 ### 3. Adapter (PostgreSQL) — `Ballast.Adapters.PostgresSQL/`
-- **DbSet + config:** adicione `DbSet<Entity>` e um bloco `OnModelCreating` (nome de tabela, max lengths, índices, enum `HasConversion<string>()`) ao **`BallastDbContext`** (único DbContext: Identity + dados de app/domínio).
+- **DbSet + config:** adicione `DbSet<Entity>` e um bloco `OnModelCreating` (nome de tabela, max lengths, índices, enum `HasConversion<string>()`) ao **`BallastAppDbContext`** (`App/BallastAppDbContext.cs`, schema `app`) — entidade de domínio/app vai aqui, nunca no `BallastIdentityDbContext`. **Nunca** crie FK ou navegação para `ApplicationUser`: referências a usuário são `Guid?` puros (ver a invariante no `CLAUDE.md`).
 - **Store impl:** `<Módulo>/Ef<Entity>Store.cs : I<Entity>Store` — **scoped**, LINQ puro + `SaveChangesAsync` (provider-agnóstico: funciona no Npgsql e no EF InMemory dos testes E2E; use `.ToLower().Contains(...)` p/ busca case-insensitive, `RemoveRange` p/ deletes — evite `ExecuteDelete`/SQL bruto).
 - **DI:** registre `services.AddScoped<I<Entity>Store, Ef<Entity>Store>()` no `BallastPersistenceModule.AddBallastPersistence`.
 - **Migration:**
@@ -37,8 +37,8 @@ Crie um item de TodoWrite por camada, nesta ordem.
   dotnet ef migrations add <Nome> \
     --project src/Ballast.Adapters.PostgresSQL \
     --startup-project src/Ballast.Api \
-    --context BallastDbContext \
-    --output-dir Migrations
+    --context BallastAppDbContext \
+    --output-dir App/Migrations
   ```
   Aplicada automaticamente no startup (`BallastProgramSetup.RunSeedOnStartupAsync`, só em provider relacional).
 

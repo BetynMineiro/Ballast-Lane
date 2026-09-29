@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Ballast.Application.Interfaces.Pipeline;
 using Ballast.CrossCutting.RequestObjects;
 using Ballast.Domain.Entities.Pipeline;
+using Ballast.Adapters.PostgresSQL.App;
 
-namespace Ballast.Adapters.PostgresSQL.Pipeline;
+namespace Ballast.Adapters.PostgresSQL.App.Stores;
 
 /// <summary>
 /// EF Core implementation of <see cref="IPipelineProjectStore"/>. Persists projects to the
@@ -11,7 +12,7 @@ namespace Ballast.Adapters.PostgresSQL.Pipeline;
 /// status per project" is computed from the persisted <see cref="Domain.Entities.Pipeline.ArtifactVersion"/>
 /// rows (highest version number per project).
 /// </summary>
-public sealed class PipelineProjectStore(BallastDbContext db) : IPipelineProjectStore
+public sealed class PipelineProjectStore(BallastAppDbContext db) : IPipelineProjectStore
 {
     public async Task<PipelineProject?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {

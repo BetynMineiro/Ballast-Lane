@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Ballast.Application.Services.EntityId;
 using Ballast.Domain.Entities.Identity;
 
-namespace Ballast.Adapters.PostgresSQL;
+namespace Ballast.Adapters.PostgresSQL.Identity;
 
 /// <summary>Seed constants for the default admin/client users and roles.</summary>
 public static class SeedData

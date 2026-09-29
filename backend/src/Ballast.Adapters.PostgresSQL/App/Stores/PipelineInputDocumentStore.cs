@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Ballast.Application.Interfaces.Pipeline;
 using Ballast.Domain.Entities.Pipeline;
+using Ballast.Adapters.PostgresSQL.App;
 
-namespace Ballast.Adapters.PostgresSQL.Pipeline;
+namespace Ballast.Adapters.PostgresSQL.App.Stores;
 
 /// <summary>EF Core implementation of <see cref="IPipelineInputDocumentStore"/>.</summary>
-public sealed class PipelineInputDocumentStore(BallastDbContext db) : IPipelineInputDocumentStore
+public sealed class PipelineInputDocumentStore(BallastAppDbContext db) : IPipelineInputDocumentStore
 {
     public async Task<IReadOnlyList<PipelineInputDocument>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
     {

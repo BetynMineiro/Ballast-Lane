@@ -3,11 +3,12 @@ using Ballast.Application.UserCases.Users.ListUsers;
 using Ballast.CrossCutting.RequestObjects;
 using Ballast.CrossCutting.ResultObjects;
 using Ballast.Domain.Entities.Identity;
+using Ballast.Adapters.PostgresSQL.Identity;
 
-namespace Ballast.Adapters.PostgresSQL.Identity;
+namespace Ballast.Adapters.PostgresSQL.Identity.Stores;
 
 /// <summary>Loads a page of users with their roles in at most two queries (no N+1). Cursor is the last User.Id.</summary>
-public class UsersWithRolesPageQuery(BallastDbContext db) : IUsersWithRolesPageQuery
+public class UsersWithRolesPageQuery(BallastIdentityDbContext db) : IUsersWithRolesPageQuery
 {
     public async Task<CursorPage<(ApplicationUser User, IReadOnlyList<string> Roles)>> GetPageAsync(
         int pageSize,

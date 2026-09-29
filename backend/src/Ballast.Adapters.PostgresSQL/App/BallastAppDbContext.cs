@@ -1,25 +1,24 @@
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Ballast.Adapters.PostgresSQL.Storage;
-using Ballast.Domain.Entities.Identity;
+using Ballast.Adapters.PostgresSQL.App.Storage;
 using Ballast.Domain.Entities.Pipeline;
 
-namespace Ballast.Adapters.PostgresSQL;
+namespace Ballast.Adapters.PostgresSQL.App;
 
 /// <summary>
-/// Unified EF Core DbContext for Ballast: ASP.NET Core Identity tables, auth token entities
-/// (refresh tokens, password reset codes, email confirmation tokens), and the full app/pipeline
-/// domain (projects, artifact versions, artifacts, files, input documents, final artifacts,
-/// HTML PoCs, and <see cref="StoredFile"/> blobs). Runs on PostgreSQL (Npgsql + EF Core
-/// migrations) in normal operation; the EF Core InMemory provider is used only for E2E tests
-/// (selected via <c>Testing:UseInMemoryDatabase</c>).
+/// Application-domain DbContext: pipeline projects, artifact versions, per-step artifacts,
+/// version files, input documents, final artifacts, HTML PoCs, and the file bytes in
+/// <see cref="StoredFile"/>. Lives in the <c>app</c> schema of the Ballast database.
 /// </summary>
-public class BallastDbContext(DbContextOptions<BallastDbContext> options)
-    : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options)
+/// <remarks>
+/// INVARIANT: no entity in this context may hold a foreign key or navigation property to an
+/// Identity entity. User references (<c>CreatedByUserId</c>, <c>UpdatedByUserId</c>) stay plain
+/// <c>Guid?</c> with no navigation, resolved in the application layer. That absence of a
+/// cross-context FK is what lets the two contexts stay independent; breaking it breaks the
+/// separation. Enforced by <c>Ballast.Tests/Adapters/PostgresSQL/DbContextSeparationTests.cs</c>.
+/// </remarks>
+public class BallastAppDbContext(DbContextOptions<BallastAppDbContext> options) : DbContext(options)
 {
-    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
-    public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
-    public DbSet<EmailConfirmationToken> EmailConfirmationTokens => Set<EmailConfirmationToken>();
+    public const string SchemaName = "app";
 
     public DbSet<PipelineProject> PipelineProjects => Set<PipelineProject>();
     public DbSet<ArtifactVersion> ArtifactVersions => Set<ArtifactVersion>();
@@ -32,40 +31,8 @@ public class BallastDbContext(DbContextOptions<BallastDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        builder.HasDefaultSchema(SchemaName);
         base.OnModelCreating(builder);
-
-        builder.Entity<RefreshToken>(e =>
-        {
-            e.HasKey(x => x.Id);
-            e.Property(x => x.TokenHash).HasMaxLength(64);
-            e.Property(x => x.DeviceId).HasMaxLength(256);
-            e.Property(x => x.DeviceName).HasMaxLength(256);
-            e.Property(x => x.RememberMe).HasDefaultValue(true);
-            e.HasIndex(x => new { x.UserId, x.Consumed });
-            e.HasIndex(x => new { x.TokenHash, x.Consumed });
-            e.HasIndex(x => x.ExpiresAtUtc);
-            e.HasOne(x => x.Parent)
-                .WithMany()
-                .HasForeignKey(x => x.ParentTokenId)
-                .OnDelete(DeleteBehavior.Restrict);
-            e.HasIndex(x => x.ParentTokenId);
-        });
-
-        builder.Entity<PasswordResetCode>(e =>
-        {
-            e.HasKey(x => x.Id);
-            e.Property(x => x.CodeHash).HasMaxLength(64);
-            e.HasIndex(x => new { x.UserId, x.CodeHash });
-            e.HasIndex(x => x.ExpiresAtUtc);
-        });
-
-        builder.Entity<EmailConfirmationToken>(e =>
-        {
-            e.HasKey(x => x.Id);
-            e.Property(x => x.TokenHash).HasMaxLength(64);
-            e.HasIndex(x => x.TokenHash);
-            e.HasIndex(x => x.ExpiresAtUtc);
-        });
 
         builder.Entity<PipelineProject>(e =>
         {

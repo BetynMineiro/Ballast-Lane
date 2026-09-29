@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Ballast.Adapters.PostgresSQL;
+using Ballast.Adapters.PostgresSQL.App;
+using Ballast.Adapters.PostgresSQL.Identity;
 using Ballast.Application.Interfaces.Auth;
 using Ballast.CrossCutting.Configurations;
 using Ballast.Domain.Entities.Identity;
@@ -68,16 +69,21 @@ internal static class BallastProgramSetup
             ctx.Fail("User is no longer active.");
     }
 
-    /// <summary>Applies pending EF Core migrations (PostgreSQL only) then runs the identity seed (both idempotent).</summary>
+    /// <summary>Applies pending EF Core migrations (PostgreSQL only) to both contexts, then runs the identity seed (all idempotent).</summary>
     internal static async Task RunSeedOnStartupAsync(WebApplication app)
     {
         using var scope = app.Services.CreateScope();
 
         // On a real relational provider (PostgreSQL) auto-apply migrations so the schema exists before seeding.
         // On the E2E InMemory provider Migrate() throws, so skip it — InMemory materializes the model directly.
-        var db = scope.ServiceProvider.GetRequiredService<BallastDbContext>();
-        if (db.Database.IsRelational())
-            await db.Database.MigrateAsync();
+        // Identity first for determinism; the two contexts have no dependency on each other.
+        var identityDb = scope.ServiceProvider.GetRequiredService<BallastIdentityDbContext>();
+        if (identityDb.Database.IsRelational())
+            await identityDb.Database.MigrateAsync();
+
+        var appDb = scope.ServiceProvider.GetRequiredService<BallastAppDbContext>();
+        if (appDb.Database.IsRelational())
+            await appDb.Database.MigrateAsync();
 
         await IdentitySeed.SeedAsync(scope.ServiceProvider);
     }

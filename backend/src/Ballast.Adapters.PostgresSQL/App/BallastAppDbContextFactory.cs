@@ -2,17 +2,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 
-namespace Ballast.Adapters.PostgresSQL;
+namespace Ballast.Adapters.PostgresSQL.App;
 
 /// <summary>
-/// Design-time factory so <c>dotnet ef migrations add</c> can create <see cref="BallastDbContext"/>
+/// Design-time factory so <c>dotnet ef --context BallastAppDbContext</c> can build the context
 /// without hosting the full ASP.NET Core app.
 /// </summary>
-public sealed class BallastDbContextFactory : IDesignTimeDbContextFactory<BallastDbContext>
+public sealed class BallastAppDbContextFactory : IDesignTimeDbContextFactory<BallastAppDbContext>
 {
     private const string DefaultConnectionString = "Host=localhost;Port=5432;Database=ballast;Username=postgres;Password=postgres";
 
-    public BallastDbContext CreateDbContext(string[] args)
+    public BallastAppDbContext CreateDbContext(string[] args)
     {
         var basePath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "../Ballast.Api"));
         if (!Directory.Exists(basePath))
@@ -26,11 +26,14 @@ public sealed class BallastDbContextFactory : IDesignTimeDbContextFactory<Ballas
             .Build();
 
         var conn = configuration.GetConnectionString("Default") ?? DefaultConnectionString;
-        var options = new DbContextOptionsBuilder<BallastDbContext>()
+        var options = new DbContextOptionsBuilder<BallastAppDbContext>()
             .UseNpgsql(conn, npgsql =>
-                npgsql.MigrationsAssembly(typeof(BallastDbContext).Assembly.GetName().Name!))
+            {
+                npgsql.MigrationsAssembly(typeof(BallastAppDbContext).Assembly.GetName().Name!);
+                npgsql.MigrationsHistoryTable(BallastProviderSelection.MigrationsHistoryTableName, BallastAppDbContext.SchemaName);
+            })
             .Options;
 
-        return new BallastDbContext(options);
+        return new BallastAppDbContext(options);
     }
 }

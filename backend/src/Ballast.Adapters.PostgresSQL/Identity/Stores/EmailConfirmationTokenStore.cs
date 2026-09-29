@@ -3,11 +3,12 @@ using Ballast.Application.Interfaces.Auth;
 using Ballast.Application.Services.EntityId;
 using Ballast.Application.Services.Jwt;
 using Ballast.CrossCutting.Security;
+using Ballast.Adapters.PostgresSQL.Identity;
 
-namespace Ballast.Adapters.PostgresSQL.Identity;
+namespace Ballast.Adapters.PostgresSQL.Identity.Stores;
 
 /// <summary>EF-over-InMemory email confirmation token store. Read-then-write consume; no raw SQL.</summary>
-public sealed class EmailConfirmationTokenStore(BallastDbContext db, IEntityIdGenerator idGenerator) : IEmailConfirmationTokenStore
+public sealed class EmailConfirmationTokenStore(BallastIdentityDbContext db, IEntityIdGenerator idGenerator) : IEmailConfirmationTokenStore
 {
     public async Task SaveAsync(Guid userId, string code, DateTime expiresAtUtc, CancellationToken cancellationToken = default)
     {

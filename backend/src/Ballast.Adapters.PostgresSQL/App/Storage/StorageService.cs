@@ -2,15 +2,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Ballast.Application.Interfaces.Storage;
 using Ballast.Application.Options;
+using Ballast.Adapters.PostgresSQL.App;
 
-namespace Ballast.Adapters.PostgresSQL.Storage;
+namespace Ballast.Adapters.PostgresSQL.App.Storage;
 
 /// <summary>
 /// EF Core implementation of <see cref="IStorageService"/>. File bytes are persisted to the
 /// <c>StoredFiles</c> table (bytea); pipeline entities reference them by object path. Signed
 /// URLs point at the app's own file-serving endpoint (<c>/v1/ballast/files/{path}</c>).
 /// </summary>
-public sealed class StorageService(BallastDbContext db, IOptions<StorageOptions> options) : IStorageService
+public sealed class StorageService(BallastAppDbContext db, IOptions<StorageOptions> options) : IStorageService
 {
     private readonly StorageOptions _options = options.Value;
 

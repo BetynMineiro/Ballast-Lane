@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Ballast.Adapters.PostgresSQL.Migrations
+namespace Ballast.Adapters.PostgresSQL.Identity.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -12,32 +12,12 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "ArtifactVersions",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    PipelineProjectId = table.Column<Guid>(type: "uuid", nullable: false),
-                    VersionNumber = table.Column<int>(type: "integer", nullable: false),
-                    ParentVersionId = table.Column<Guid>(type: "uuid", nullable: true),
-                    ChangeSummary = table.Column<string>(type: "character varying(4096)", maxLength: 4096, nullable: true),
-                    PipelineStatus = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    CurrentStepIndex = table.Column<int>(type: "integer", nullable: false),
-                    PipelineError = table.Column<string>(type: "character varying(4096)", maxLength: 4096, nullable: true),
-                    PipelineStartedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    PipelineCompletedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedByUserId = table.Column<Guid>(type: "uuid", nullable: true),
-                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ArtifactVersions", x => x.Id);
-                });
+            migrationBuilder.EnsureSchema(
+                name: "identity");
 
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
+                schema: "identity",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -53,6 +33,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
 
             migrationBuilder.CreateTable(
                 name: "AspNetUsers",
+                schema: "identity",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -83,6 +64,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
 
             migrationBuilder.CreateTable(
                 name: "EmailConfirmationTokens",
+                schema: "identity",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -99,6 +81,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
 
             migrationBuilder.CreateTable(
                 name: "PasswordResetCodes",
+                schema: "identity",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -114,119 +97,8 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PipelineArtifacts",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    VersionId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ArtifactType = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                    ContentJson = table.Column<string>(type: "text", nullable: false),
-                    CreatedByAgent = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PipelineArtifacts", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PipelineFinalArtifacts",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    PipelineProjectId = table.Column<Guid>(type: "uuid", nullable: false),
-                    OriginalFileName = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
-                    ContentType = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    StorageObjectPath = table.Column<string>(type: "character varying(1024)", maxLength: 1024, nullable: false),
-                    SizeBytes = table.Column<long>(type: "bigint", nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedByUserId = table.Column<Guid>(type: "uuid", nullable: true),
-                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PipelineFinalArtifacts", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PipelineHtmlPocs",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    PipelineProjectId = table.Column<Guid>(type: "uuid", nullable: false),
-                    PocKind = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    OriginalFileName = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
-                    ContentType = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    StorageObjectPath = table.Column<string>(type: "character varying(1024)", maxLength: 1024, nullable: false),
-                    SizeBytes = table.Column<long>(type: "bigint", nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedByUserId = table.Column<Guid>(type: "uuid", nullable: true),
-                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PipelineHtmlPocs", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PipelineInputDocuments",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    PipelineProjectId = table.Column<Guid>(type: "uuid", nullable: false),
-                    OriginalFileName = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
-                    ContentType = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    StorageObjectPath = table.Column<string>(type: "character varying(1024)", maxLength: 1024, nullable: false),
-                    SizeBytes = table.Column<long>(type: "bigint", nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedByUserId = table.Column<Guid>(type: "uuid", nullable: true),
-                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PipelineInputDocuments", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PipelineProjects",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    Description = table.Column<string>(type: "character varying(4096)", maxLength: 4096, nullable: true),
-                    ExpectedDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    DeletedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedByUserId = table.Column<Guid>(type: "uuid", nullable: true),
-                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PipelineProjects", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PipelineVersionFiles",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    VersionId = table.Column<Guid>(type: "uuid", nullable: false),
-                    FileType = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                    StorageObjectPath = table.Column<string>(type: "character varying(1024)", maxLength: 1024, nullable: false),
-                    OriginalFileName = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PipelineVersionFiles", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "RefreshTokens",
+                schema: "identity",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -248,27 +120,15 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
                     table.ForeignKey(
                         name: "FK_RefreshTokens_RefreshTokens_ParentTokenId",
                         column: x => x.ParentTokenId,
+                        principalSchema: "identity",
                         principalTable: "RefreshTokens",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "StoredFiles",
-                columns: table => new
-                {
-                    ObjectPath = table.Column<string>(type: "character varying(1024)", maxLength: 1024, nullable: false),
-                    Content = table.Column<byte[]>(type: "bytea", nullable: false),
-                    ContentType = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_StoredFiles", x => x.ObjectPath);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AspNetRoleClaims",
+                schema: "identity",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
@@ -283,6 +143,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
                     table.ForeignKey(
                         name: "FK_AspNetRoleClaims_AspNetRoles_RoleId",
                         column: x => x.RoleId,
+                        principalSchema: "identity",
                         principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -290,6 +151,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserClaims",
+                schema: "identity",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
@@ -304,6 +166,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
                     table.ForeignKey(
                         name: "FK_AspNetUserClaims_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "identity",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -311,6 +174,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserLogins",
+                schema: "identity",
                 columns: table => new
                 {
                     LoginProvider = table.Column<string>(type: "text", nullable: false),
@@ -324,6 +188,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
                     table.ForeignKey(
                         name: "FK_AspNetUserLogins_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "identity",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -331,6 +196,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserRoles",
+                schema: "identity",
                 columns: table => new
                 {
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
@@ -342,12 +208,14 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
                     table.ForeignKey(
                         name: "FK_AspNetUserRoles_AspNetRoles_RoleId",
                         column: x => x.RoleId,
+                        principalSchema: "identity",
                         principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_AspNetUserRoles_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "identity",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -355,6 +223,7 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserTokens",
+                schema: "identity",
                 columns: table => new
                 {
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
@@ -368,130 +237,101 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
                     table.ForeignKey(
                         name: "FK_AspNetUserTokens_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "identity",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ArtifactVersions_ParentVersionId",
-                table: "ArtifactVersions",
-                column: "ParentVersionId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ArtifactVersions_PipelineProjectId_VersionNumber",
-                table: "ArtifactVersions",
-                columns: new[] { "PipelineProjectId", "VersionNumber" });
-
-            migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
+                schema: "identity",
                 table: "AspNetRoleClaims",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "RoleNameIndex",
+                schema: "identity",
                 table: "AspNetRoles",
                 column: "NormalizedName",
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserClaims_UserId",
+                schema: "identity",
                 table: "AspNetUserClaims",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserLogins_UserId",
+                schema: "identity",
                 table: "AspNetUserLogins",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserRoles_RoleId",
+                schema: "identity",
                 table: "AspNetUserRoles",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
+                schema: "identity",
                 table: "AspNetUsers",
                 column: "NormalizedEmail");
 
             migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
+                schema: "identity",
                 table: "AspNetUsers",
                 column: "NormalizedUserName",
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_EmailConfirmationTokens_ExpiresAtUtc",
+                schema: "identity",
                 table: "EmailConfirmationTokens",
                 column: "ExpiresAtUtc");
 
             migrationBuilder.CreateIndex(
                 name: "IX_EmailConfirmationTokens_TokenHash",
+                schema: "identity",
                 table: "EmailConfirmationTokens",
                 column: "TokenHash");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PasswordResetCodes_ExpiresAtUtc",
+                schema: "identity",
                 table: "PasswordResetCodes",
                 column: "ExpiresAtUtc");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PasswordResetCodes_UserId_CodeHash",
+                schema: "identity",
                 table: "PasswordResetCodes",
                 columns: new[] { "UserId", "CodeHash" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_PipelineArtifacts_VersionId_ArtifactType",
-                table: "PipelineArtifacts",
-                columns: new[] { "VersionId", "ArtifactType" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PipelineFinalArtifacts_PipelineProjectId",
-                table: "PipelineFinalArtifacts",
-                column: "PipelineProjectId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PipelineHtmlPocs_PipelineProjectId",
-                table: "PipelineHtmlPocs",
-                column: "PipelineProjectId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PipelineInputDocuments_PipelineProjectId",
-                table: "PipelineInputDocuments",
-                column: "PipelineProjectId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PipelineProjects_CreatedAtUtc",
-                table: "PipelineProjects",
-                column: "CreatedAtUtc");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PipelineProjects_DeletedAtUtc",
-                table: "PipelineProjects",
-                column: "DeletedAtUtc");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PipelineVersionFiles_VersionId",
-                table: "PipelineVersionFiles",
-                column: "VersionId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_RefreshTokens_ExpiresAtUtc",
+                schema: "identity",
                 table: "RefreshTokens",
                 column: "ExpiresAtUtc");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RefreshTokens_ParentTokenId",
+                schema: "identity",
                 table: "RefreshTokens",
                 column: "ParentTokenId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RefreshTokens_TokenHash_Consumed",
+                schema: "identity",
                 table: "RefreshTokens",
                 columns: new[] { "TokenHash", "Consumed" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_RefreshTokens_UserId_Consumed",
+                schema: "identity",
                 table: "RefreshTokens",
                 columns: new[] { "UserId", "Consumed" });
         }
@@ -500,58 +340,44 @@ namespace Ballast.Adapters.PostgresSQL.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ArtifactVersions");
+                name: "AspNetRoleClaims",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "AspNetRoleClaims");
+                name: "AspNetUserClaims",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserClaims");
+                name: "AspNetUserLogins",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserLogins");
+                name: "AspNetUserRoles",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserRoles");
+                name: "AspNetUserTokens",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserTokens");
+                name: "EmailConfirmationTokens",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "EmailConfirmationTokens");
+                name: "PasswordResetCodes",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "PasswordResetCodes");
+                name: "RefreshTokens",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "PipelineArtifacts");
+                name: "AspNetRoles",
+                schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "PipelineFinalArtifacts");
-
-            migrationBuilder.DropTable(
-                name: "PipelineHtmlPocs");
-
-            migrationBuilder.DropTable(
-                name: "PipelineInputDocuments");
-
-            migrationBuilder.DropTable(
-                name: "PipelineProjects");
-
-            migrationBuilder.DropTable(
-                name: "PipelineVersionFiles");
-
-            migrationBuilder.DropTable(
-                name: "RefreshTokens");
-
-            migrationBuilder.DropTable(
-                name: "StoredFiles");
-
-            migrationBuilder.DropTable(
-                name: "AspNetRoles");
-
-            migrationBuilder.DropTable(
-                name: "AspNetUsers");
+                name: "AspNetUsers",
+                schema: "identity");
         }
     }
 }

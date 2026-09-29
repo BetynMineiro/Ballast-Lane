@@ -22,8 +22,8 @@ All state is persisted to PostgreSQL — nothing is lost on restart.
 
 | Data | Storage | DbContext / table |
 |---|---|---|
-| Users, roles, tokens (Identity) | PostgreSQL | `BallastDbContext` → AspNet* / RefreshTokens / … |
-| Projects (the CRUD entity) | PostgreSQL | `BallastDbContext` → `PipelineProjects` |
+| Users, roles, tokens (Identity) | PostgreSQL | `BallastIdentityDbContext` → schema `identity`: AspNet* / RefreshTokens / … |
+| Projects (the CRUD entity) | PostgreSQL | `BallastAppDbContext` → schema `app`: `PipelineProjects` |
 | Artifact versions + pipeline run status | PostgreSQL | `ArtifactVersions` |
 | Per-step JSON artifacts | PostgreSQL | `PipelineArtifacts` |
 | Uploaded input documents, final artifacts, HTML PoCs (metadata) | PostgreSQL | `PipelineInputDocuments`, `PipelineFinalArtifacts`, `PipelineHtmlPocs`, `PipelineVersionFiles` |
@@ -145,7 +145,7 @@ backend/src/
 ├── Ballast.Domain/              Entities (PipelineProject, ArtifactVersion, PipelineArtifact) — zero deps
 ├── Ballast.CrossCutting/        Result pattern, FluentValidation, pagination, middleware
 ├── Ballast.Adapters.LLM/        Multi-provider routing (Azure OpenAI, OpenAI, Anthropic)
-├── Ballast.Adapters.PostgresSQL/ EF Core: unified BallastDbContext (Identity + pipeline domain)
+├── Ballast.Adapters.PostgresSQL/ EF Core: BallastIdentityDbContext (schema identity) + BallastAppDbContext (schema app)
 ├── Ballast.Adapters.Email/      Logging notification stub (prints codes to console)
 ├── Ballast.Tests/               Unit tests (xUnit + Moq)
 └── Ballast.Tests.E2E/           E2E tests (WebApplicationFactory, EF InMemory provider)

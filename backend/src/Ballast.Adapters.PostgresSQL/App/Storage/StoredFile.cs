@@ -1,4 +1,4 @@
-namespace Ballast.Adapters.PostgresSQL.Storage;
+namespace Ballast.Adapters.PostgresSQL.App.Storage;
 
 /// <summary>
 /// Persisted file blob backing <see cref="Ballast.Application.Interfaces.Storage.IStorageService"/>.
