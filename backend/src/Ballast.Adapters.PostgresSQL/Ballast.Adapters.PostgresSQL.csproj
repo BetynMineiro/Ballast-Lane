@@ -24,4 +24,7 @@
   <ItemGroup>
     <Folder Include="Migrations\" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ballast.Tests" />
+  </ItemGroup>
 </Project>
